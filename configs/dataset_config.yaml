@@ -1,0 +1,127 @@
+# Flipper Zero Dataset Generation Configuration
+
+dataset:
+  name: "flipper_multiprotocol_v1"
+  output_dir: "./data/synthetic/"
+  format: "hdf5"  # hdf5, npz, or npy
+
+# Sub-GHz Configuration
+subghz:
+  enabled: true
+  modulations: ["ook", "fsk", "ask", "gfsk"]
+  frequencies: [315e6, 433.92e6, 868e6, 915e6]  # Hz
+  bit_rates: [1000, 2000, 4000]  # bps
+  samples_per_signal: 10000
+  n_signals: 50000
+
+# RFID Configuration
+rfid:
+  enabled: true
+  protocols: ["em4100", "hid"]
+  frequencies: [125e3, 134e3]  # Hz
+  n_signals: 20000
+
+# NFC Configuration
+nfc:
+  enabled: true
+  protocols: ["iso14443a"]
+  commands: ["anticoll", "select"]
+  n_signals: 15000
+
+# Infrared Configuration
+infrared:
+  enabled: true
+  protocols: ["nec", "rc5", "rc6", "samsung", "sirc"]
+  carrier_frequencies: [36000, 38000, 40000, 56000]  # Hz
+  n_signals: 25000
+
+# iButton Configuration
+ibutton:
+  enabled: true
+  protocols: ["ds1990a"]
+  commands: ["read_rom", "match_rom", "skip_rom"]
+  n_signals: 10000
+
+# Data Augmentation Settings
+augmentation:
+  enabled: true
+  probability: 0.8  # Probability of applying augmentation to each sample
+
+  # Time domain augmentation
+  time_shift: [-50, 50]  # samples
+  time_stretch: [0.95, 1.05]  # factor
+
+  # Amplitude augmentation
+  amplitude_scale: [-6, 6]  # dB
+  amplitude_normalize: true
+
+  # Frequency domain augmentation
+  frequency_warp: [0.95, 1.05]  # factor
+  frequency_shift: [-5000, 5000]  # Hz (for complex signals)
+
+  # Other augmentations
+  add_echo:
+    enabled: true
+    probability: 0.2
+    delay_range: [50, 200]  # samples
+    attenuation: [0.3, 0.7]
+
+# Channel Impairments Settings
+impairments:
+  enabled: true
+
+  # AWGN
+  snr_range: [-10, 30]  # dB (-10 to 30 dB SNR)
+
+  # Multipath fading
+  multipath_prob: 0.3
+  multipath_config:
+    n_paths_range: [2, 5]
+    max_delay_range: [5, 20]  # samples
+    fading_type: "rayleigh"  # rayleigh or rician
+
+  # Frequency impairments
+  frequency_offset: [-10000, 10000]  # Hz
+  carrier_offset_ppm: [-20, 20]  # parts per million
+
+  # Phase noise
+  phase_noise_std: 5  # degrees
+
+  # IQ impairments (for complex signals)
+  iq_imbalance:
+    enabled: true
+    probability: 0.2
+    amplitude_db: [-1, 1]
+    phase_deg: [-5, 5]
+
+  # DC offset
+  dc_offset:
+    enabled: true
+    probability: 0.3
+    level: [0.01, 0.1]  # fraction of signal power
+
+  # Clipping
+  clipping:
+    enabled: true
+    probability: 0.15
+    threshold_db: [-6, -1]  # dB below peak
+
+  # Quantization noise (ADC simulation)
+  quantization:
+    enabled: false
+    bits: 8  # 8-bit ADC
+
+# Training/Validation/Test Split
+split:
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+  shuffle: true
+  random_seed: 42
+
+# Performance Settings
+performance:
+  parallel_workers: 4
+  batch_size: 1000
+  show_progress: true
+  save_interval: 10000  # Save checkpoint every N samples
